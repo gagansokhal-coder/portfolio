@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, ReactNode } from "react";
+import { useRef, useEffect, createElement } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -15,7 +15,6 @@ interface TypoMotionProps {
   stagger?: number;
   duration?: number;
   delay?: number;
-  /** If true, triggers on scroll into view. If false, plays on mount */
   scrollTriggered?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -23,7 +22,7 @@ interface TypoMotionProps {
 
 export default function TypoMotion({
   children,
-  as: Tag = "span",
+  as = "span",
   variant = "chars",
   stagger = 0.03,
   duration = 0.6,
@@ -32,7 +31,7 @@ export default function TypoMotion({
   className = "",
   style,
 }: TypoMotionProps) {
-  const ref = useRef<any>(null);
+  const ref = useRef<HTMLElement>(null);
   const hasAnimated = useRef(false);
 
   useEffect(() => {
@@ -42,7 +41,6 @@ export default function TypoMotion({
     const el = ref.current;
     const text = children;
 
-    // Split text based on variant
     let units: string[];
     if (variant === "chars") {
       units = text.split("");
@@ -52,7 +50,6 @@ export default function TypoMotion({
       units = text.split("\n");
     }
 
-    // Create spans
     el.innerHTML = units
       .map((unit, i) => {
         const content = variant === "chars" ? (unit === " " ? "&nbsp;" : unit) : unit;
@@ -79,7 +76,6 @@ export default function TypoMotion({
     };
 
     if (variant === "wave") {
-      // Add a subtle scale pulse for wave effect
       animProps.scale = 1;
       unitEls.forEach((el: Element) => {
         (el as HTMLElement).style.transform = "translateY(30px) scale(0.8)";
@@ -106,14 +102,14 @@ export default function TypoMotion({
     };
   }, [children, variant, stagger, duration, delay, scrollTriggered]);
 
-  return (
-    <Tag
-      ref={ref}
-      className={`typo-motion ${className}`}
-      style={{ display: "inline-block", overflow: "hidden", ...style }}
-      aria-label={children}
-    >
-      {children}
-    </Tag>
+  return createElement(
+    as,
+    {
+      ref,
+      className: `typo-motion ${className}`,
+      style: { display: "inline-block", overflow: "hidden", ...style },
+      "aria-label": children,
+    },
+    children
   );
 }
