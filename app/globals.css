@@ -1,26 +1,498 @@
+/* ===== Google Fonts ===== */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
 @import "tailwindcss";
 
+/* ===== Design Tokens — Dark Navy Premium ===== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Backgrounds */
+  --bg:            #0a0e1a;
+  --bg-elevated:   #0f1428;
+  --bg-card:       rgba(96, 165, 250, 0.04);
+  --bg-card-hover: rgba(96, 165, 250, 0.08);
+
+  /* Borders */
+  --border:       rgba(96, 165, 250, 0.08);
+  --border-hover: rgba(96, 165, 250, 0.18);
+
+  /* Accent Colors */
+  --accent:           #60a5fa;
+  --accent-secondary: #a78bfa;
+  --accent-tertiary:  #34d399;
+  --accent-dim:       rgba(96, 165, 250, 0.10);
+  --accent-glow:      rgba(96, 165, 250, 0.25);
+
+  /* Text */
+  --text-1: #e8edf5;
+  --text-2: #8b95a8;
+  --text-3: #4a5568;
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #60a5fa, #a78bfa);
+  --gradient-glow:    radial-gradient(ellipse at center, rgba(96,165,250,0.12), transparent 70%);
+
+  /* Typography */
+  --font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-body:    'Inter', -apple-system, system-ui, sans-serif;
+  --mono:         'JetBrains Mono', ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* ===== Base ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--accent); color: #fff; }
+a { color: inherit; text-decoration: none; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(96, 165, 250, 0.12); border-radius: 99px; }
+
+/* Progress bar */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; height: 2px;
+  background: var(--gradient-primary);
+  z-index: 9999;
+  transition: width 0.1s linear;
+}
+
+/* Navbar */
+.navbar {
+  background: rgba(10, 14, 26, 0.88);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s, background 0.3s;
+}
+.navbar.scrolled {
+  border-bottom-color: var(--border);
+  background: rgba(10, 14, 26, 0.95);
+}
+
+/* Inputs */
+.contact-input {
+  width: 100%;
+  padding: 14px 18px;
+  background: rgba(96, 165, 250, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-1);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+}
+.contact-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.12), 0 0 20px rgba(96, 165, 250, 0.08);
+  background: rgba(96, 165, 250, 0.05);
+}
+.contact-input::placeholder { color: var(--text-3); }
+
+
+/* ================================================================
+   GRADIENT TEXT SHIMMER
+   ================================================================ */
+
+.gradient-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-shimmer {
+  background: linear-gradient(
+    90deg,
+    #60a5fa 0%,
+    #a78bfa 25%,
+    #c084fc 50%,
+    #a78bfa 75%,
+    #60a5fa 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: text-shimmer 4s linear infinite;
+}
+
+@keyframes text-shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+
+/* ================================================================
+   ANIMATED CURSOR STYLES
+   ================================================================ */
+
+/* Hide system cursor ONLY when custom cursor JS has initialized.
+   JS adds .custom-cursor-active to <html>. If JS fails, system cursor stays. */
+html.custom-cursor-active,
+html.custom-cursor-active *,
+html.custom-cursor-active *::before,
+html.custom-cursor-active *::after {
+  cursor: none !important;
+}
+
+/* Always keep system cursor on the Three.js canvas as fallback */
+html.custom-cursor-active .three-scene-container canvas {
+  cursor: default !important;
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0; left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 100001;
+  transition: width 0.2s ease, height 0.2s ease, background 0.2s ease, opacity 0.3s ease;
+  will-change: transform;
+  /* No mix-blend-mode — it makes the dot invisible on dark backgrounds */
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(96, 165, 250, 0.35);
+  pointer-events: none;
+  z-index: 100000;
+  transition: width 0.35s cubic-bezier(0.23,1,0.32,1),
+              height 0.35s cubic-bezier(0.23,1,0.32,1),
+              border-color 0.3s ease,
+              border-width 0.15s ease,
+              opacity 0.3s ease;
+  will-change: transform;
+}
+
+.cursor-glow {
+  position: fixed;
+  top: 0; left: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  filter: blur(30px);
+  pointer-events: none;
+  z-index: 99999;
+  transition: width 0.5s ease, height 0.5s ease, opacity 0.4s ease;
+  will-change: transform;
+}
+
+/* Velocity trail dots */
+.cursor-trail-dot {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99998;
+  will-change: transform, opacity;
+  background: var(--accent);
+}
+
+
+/* ================================================================
+   MORPHING SVG BACKGROUNDS
+   ================================================================ */
+
+.morphing-svg {
+  z-index: 0;
+  opacity: 0.5;
+  transition: opacity 0.5s ease;
+}
+
+
+/* ================================================================
+   TYPO-MOTION
+   ================================================================ */
+
+.typo-motion {
+  will-change: contents;
+}
+
+.typo-unit {
+  will-change: transform, opacity;
+}
+
+
+/* ================================================================
+   TEXT REVEAL (SCROLLYTELLING)
+   ================================================================ */
+
+.text-reveal-container {
+  will-change: transform;
+}
+
+.reveal-word {
+  will-change: opacity;
+  transition: none !important;
+}
+
+
+/* ================================================================
+   THREE.JS SCENE CONTAINER
+   ================================================================ */
+
+.three-scene-container {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.three-scene-container canvas {
+  pointer-events: auto;
+}
+
+
+/* ================================================================
+   PROJECT CARD 3D TILT
+   ================================================================ */
+
+.project-card {
+  transform-style: preserve-3d;
+  perspective: 800px;
+  transition: border-color 0.3s, background 0.3s, transform 0.3s cubic-bezier(0.23,1,0.32,1), box-shadow 0.3s;
+}
+
+.project-card:hover {
+  box-shadow:
+    0 8px 32px rgba(96, 165, 250, 0.08),
+    0 0 0 1px rgba(96, 165, 250, 0.12),
+    0 0 60px -12px rgba(96, 165, 250, 0.1);
+}
+
+.project-card .card-inner {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.project-card .card-shine {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 50%), rgba(96, 165, 250, 0.08) 0%, transparent 60%);
+}
+
+.project-card:hover .card-shine {
+  opacity: 1;
+}
+
+
+/* ================================================================
+   SCROLL-TRIGGERED PARALLAX DECORATIVE SHAPES
+   ================================================================ */
+
+.parallax-shape {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+  filter: blur(80px);
+  opacity: 0.06;
+}
+
+.parallax-shape-1 {
+  width: 500px; height: 500px;
+  background: var(--accent);
+  top: -120px; right: -180px;
+}
+
+.parallax-shape-2 {
+  width: 400px; height: 400px;
+  background: var(--accent-secondary);
+  bottom: -100px; left: -150px;
+}
+
+
+/* ================================================================
+   CANVAS PARTICLE BACKGROUND
+   ================================================================ */
+
+.particle-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+
+/* ================================================================
+   SECTION GLOW DIVIDERS
+   ================================================================ */
+
+.section-glow {
+  position: relative;
+}
+
+.section-glow::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.3;
+}
+
+
+/* ================================================================
+   MICRO-INTERACTIONS
+   ================================================================ */
+
+/* Button gradient pulse on hover */
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.4); }
+  100% { box-shadow: 0 0 0 14px rgba(96, 165, 250, 0); }
+}
+
+.btn-magnetic:hover {
+  animation: pulse-ring 1s ease-out;
+}
+
+/* Button gradient style */
+.btn-gradient {
+  background: var(--gradient-primary);
+  color: #fff;
+  border: none;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.3s;
+}
+
+.btn-gradient::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%; right: 0; bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transition: left 0.5s;
+}
+
+.btn-gradient:hover::before {
+  left: 100%;
+}
+
+.btn-gradient:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 30px rgba(96, 165, 250, 0.3);
+}
+
+/* Status dot ping */
+@keyframes ping {
+  0% { transform: scale(1); opacity: 1; }
+  75%, 100% { transform: scale(2.5); opacity: 0; }
+}
+
+.status-dot-ping {
+  animation: ping 2s cubic-bezier(0,0,0.2,1) infinite;
+}
+
+/* Floating animation for decorative elements */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-8px) rotate(1deg); }
+  66% { transform: translateY(4px) rotate(-1deg); }
+}
+
+.float-anim {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Subtle breathing glow */
+@keyframes breathe-glow {
+  0%, 100% { opacity: 0.4; filter: blur(50px); }
+  50% { opacity: 0.7; filter: blur(60px); }
+}
+
+.breathe-glow {
+  animation: breathe-glow 5s ease-in-out infinite;
+}
+
+/* Glow orb animation */
+@keyframes glow-orbit {
+  0% { transform: rotate(0deg) translateX(80px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(80px) rotate(-360deg); }
+}
+
+/* Card hover lift */
+@keyframes card-hover-lift {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-4px); }
+}
+
+/* Smooth link underline sweep */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gradient-primary);
+  transition: width 0.3s cubic-bezier(0.23,1,0.32,1);
+}
+.link-underline:hover::after {
+  width: 100%;
+}
+
+/* Stagger fade-in for lists */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stagger-fade > * {
+  animation: fade-in-up 0.5s ease-out forwards;
+  opacity: 0;
+}
+.stagger-fade > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger-fade > *:nth-child(2) { animation-delay: 0.1s; }
+.stagger-fade > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger-fade > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger-fade > *:nth-child(5) { animation-delay: 0.25s; }
+.stagger-fade > *:nth-child(6) { animation-delay: 0.3s; }
+
+
+/* ================================================================
+   RESPONSIVE: DISABLE HEAVY EFFECTS ON MOBILE
+   ================================================================ */
+
+@media (max-width: 768px) {
+  .morphing-svg { display: none; }
+  .parallax-shape { display: none; }
+  .cursor-dot, .cursor-ring, .cursor-glow, .cursor-trail-dot { display: none !important; }
+  .three-scene-container { display: none; }
+  .particle-canvas { opacity: 0.3; }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .cursor-dot, .cursor-ring, .cursor-glow, .cursor-trail-dot { display: none !important; }
+  .morphing-svg { display: none; }
+  .three-scene-container { display: none; }
 }
