@@ -5,11 +5,10 @@ import gsap from "gsap";
 
 interface MagneticHoverProps {
   children: ReactNode;
-  strength?: number;       // magnetic pull strength (default 0.3)
-  radius?: number;         // activation radius in px (default 100)
+  strength?: number;
+  radius?: number;
   className?: string;
   style?: React.CSSProperties;
-  as?: React.ElementType;
 }
 
 export default function MagneticHover({
@@ -18,7 +17,6 @@ export default function MagneticHover({
   radius = 100,
   className = "",
   style,
-  as: Tag = "div",
 }: MagneticHoverProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -55,7 +53,7 @@ export default function MagneticHover({
   }, []);
 
   return (
-    <Tag
+    <div
       ref={ref}
       data-magnetic
       className={className}
@@ -64,6 +62,6 @@ export default function MagneticHover({
       onMouseLeave={handleMouseLeave}
     >
       {children}
-    </Tag>
+    </div>
   );
 }
